@@ -1,4 +1,3 @@
-
 use anyhow::{Context, Result};
 use console::style;
 use std::fs;
@@ -14,15 +13,9 @@ pub fn display() -> Result<()> {
     for line in banner.lines() {
         for character in line.chars() {
             let colored = match character {
-                '@' | '%' | '#' | '&' => {
-                    style(character).true_color(140, 169, 201)
-                }
-                '*' | '+' | '=' | '-' | ':' | ';' => {
-                    style(character).true_color(183, 201, 221)
-                }
-                '.' | ',' | '\'' | '`' => {
-                    style(character).true_color(226, 232, 240)
-                }
+                '@' | '%' | '#' | '&' => style(character).true_color(140, 169, 201),
+                '*' | '+' | '=' | '-' | ':' | ';' => style(character).true_color(183, 201, 221),
+                '.' | ',' | '\'' | '`' => style(character).true_color(226, 232, 240),
                 _ => style(character).true_color(213, 220, 230),
             };
 
@@ -33,6 +26,5 @@ pub fn display() -> Result<()> {
     }
 
     println!();
-
     Ok(())
 }

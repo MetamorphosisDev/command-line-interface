@@ -1,7 +1,7 @@
 mod app;
 mod cli;
-mod config;
 mod commands;
+mod config;
 mod terminal;
 mod utils;
 

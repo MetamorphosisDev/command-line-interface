@@ -1,4 +1,3 @@
-
 use clap::{Parser, Subcommand};
 
 #[derive(Parser, Debug)]
@@ -15,9 +14,6 @@ pub struct Cli {
 
 #[derive(Subcommand, Debug)]
 pub enum Commands {
-    /// Display application information
     About,
-
-    /// Display application version
     Version,
 }
