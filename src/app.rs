@@ -1,23 +1,22 @@
-
 use anyhow::Result;
 use clap::Parser;
 
 use crate::cli::{Cli, Commands};
-use crate::config::{AppConfig, APP_NAME, APP_VERSION};
-use crate::terminal::banner;
+use crate::config::{APP_AUTHOR, APP_NAME, APP_VERSION, AppConfig};
+use crate::terminal::{banner, dashboard};
 
 pub fn run() -> Result<()> {
     let cli = Cli::parse();
     let config = AppConfig::default();
 
-    if config.show_banner {
-        banner::display()?;
-    }
-
     match cli.command {
         Some(Commands::About) => {
+            if config.show_banner {
+                banner::display()?;
+            }
+
             println!("{APP_NAME}");
-            println!("Author: Metamorphosis Dev");
+            println!("Author: {APP_AUTHOR}");
         }
 
         Some(Commands::Version) => {
@@ -25,8 +24,7 @@ pub fn run() -> Result<()> {
         }
 
         None => {
-            println!("Welcome to {APP_NAME}!");
-            println!("Use --help to see available commands.");
+            dashboard::run()?;
         }
     }
 
