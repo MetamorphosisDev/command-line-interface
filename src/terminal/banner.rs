@@ -1,30 +1,54 @@
-use anyhow::{Context, Result};
 use console::style;
-use std::fs;
+use ratatui::{
+    style::Color,
+    text::{Line, Span},
+};
 
-use crate::config::BANNER_PATH;
+const BANNER: &str = include_str!("../../assets/banner.txt");
 
-pub fn display() -> Result<()> {
-    let banner = fs::read_to_string(BANNER_PATH)
-        .with_context(|| format!("Failed to read banner: {BANNER_PATH}"))?;
+fn rgb_for(character: char) -> (u8, u8, u8) {
+    match character {
+        '@' | '%' | '#' | '&' => (140, 169, 201),
+        '*' | '+' | '=' | '-' | ':' | ';' => (183, 201, 221),
+        '.' | ',' | '\'' | '`' => (226, 232, 240),
+        _ => (213, 220, 230),
+    }
+}
 
+/// Returns colored banner lines for the Ratatui dashboard.
+pub fn lines() -> Vec<Line<'static>> {
+    BANNER
+        .lines()
+        .map(|line| {
+            let spans = line
+                .chars()
+                .map(|character| {
+                    let (r, g, b) = rgb_for(character);
+
+                    Span::styled(character.to_string(), Color::Rgb(r, g, b))
+                })
+                .collect::<Vec<_>>();
+
+            Line::from(spans)
+        })
+        .collect()
+}
+
+/// Displays the banner in a regular terminal.
+pub fn display() -> anyhow::Result<()> {
     println!();
 
-    for line in banner.lines() {
+    for line in BANNER.lines() {
         for character in line.chars() {
-            let colored = match character {
-                '@' | '%' | '#' | '&' => style(character).true_color(140, 169, 201),
-                '*' | '+' | '=' | '-' | ':' | ';' => style(character).true_color(183, 201, 221),
-                '.' | ',' | '\'' | '`' => style(character).true_color(226, 232, 240),
-                _ => style(character).true_color(213, 220, 230),
-            };
+            let (r, g, b) = rgb_for(character);
 
-            print!("{colored}");
+            print!("{}", style(character).true_color(r, g, b));
         }
 
         println!();
     }
 
     println!();
+
     Ok(())
 }

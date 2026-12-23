@@ -28,7 +28,7 @@ pub fn accent() -> Style {
 
 pub fn selected() -> Style {
     Style::default()
-        .fg(colors::PRIMARY)
+        .fg(colors::ACCENT)
         .bg(colors::SURFACE_HOVER)
         .add_modifier(Modifier::BOLD)
 }
