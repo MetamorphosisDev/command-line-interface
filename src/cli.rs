@@ -4,8 +4,7 @@ use clap::{Parser, Subcommand};
 #[command(
     name = "command-line",
     version,
-    about = "A modern and minimalist command-line application",
-    long_about = None
+    about = "A simple toolkit for developers"
 )]
 pub struct Cli {
     #[command(subcommand)]
@@ -14,6 +13,12 @@ pub struct Cli {
 
 #[derive(Subcommand, Debug)]
 pub enum Commands {
+    /// Open the interactive dashboard
+    Dashboard,
+
+    /// Display application information
     About,
+
+    /// Display application version
     Version,
 }

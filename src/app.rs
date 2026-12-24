@@ -1,32 +1,32 @@
 use anyhow::Result;
 use clap::Parser;
 
-use crate::cli::{Cli, Commands};
-use crate::config::{APP_AUTHOR, APP_NAME, APP_VERSION, AppConfig};
-use crate::terminal::{banner, dashboard};
+use crate::{
+    cli::{Cli, Commands},
+    config::{APP_AUTHOR, APP_NAME, APP_VERSION},
+    terminal::dashboard,
+};
 
 pub fn run() -> Result<()> {
     let cli = Cli::parse();
-    let config = AppConfig::default();
 
     match cli.command {
-        Some(Commands::About) => {
-            if config.show_banner {
-                banner::display()?;
-            }
+        None => dashboard::run_welcome(),
 
+        Some(Commands::Dashboard) => dashboard::run(),
+
+        Some(Commands::About) => {
             println!("{APP_NAME}");
+            println!("Version: {APP_VERSION}");
             println!("Author: {APP_AUTHOR}");
+            println!("A simple toolkit for developers.");
+
+            Ok(())
         }
 
         Some(Commands::Version) => {
-            println!("{APP_NAME} v{APP_VERSION}");
-        }
-
-        None => {
-            dashboard::run()?;
+            println!("{APP_NAME} {APP_VERSION}");
+            Ok(())
         }
     }
-
-    Ok(())
 }
