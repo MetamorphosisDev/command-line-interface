@@ -1,7 +1,5 @@
 use ratatui::style::Color;
 
-// Carbon Mint Palette
-
 // Background
 pub const BACKGROUND: Color = Color::Rgb(0, 0, 0);
 pub const SURFACE: Color = Color::Rgb(16, 16, 16);
