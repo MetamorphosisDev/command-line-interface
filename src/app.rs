@@ -15,11 +15,13 @@ pub fn run() -> Result<()> {
 
         Some(Commands::Dashboard) => dashboard::run(),
 
+        Some(Commands::System) => dashboard::run_system(),
+
         Some(Commands::About) => {
             println!("{APP_NAME}");
             println!("Version: {APP_VERSION}");
             println!("Author: {APP_AUTHOR}");
-            println!("A simple toolkit for developers.");
+            println!("System Information & Monitoring Utility");
 
             Ok(())
         }
