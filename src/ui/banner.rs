@@ -1,4 +1,3 @@
-use console::style;
 use ratatui::{
     style::Color,
     text::{Line, Span},
@@ -66,23 +65,4 @@ pub fn lines() -> Vec<Line<'static>> {
             Line::from(spans)
         })
         .collect()
-}
-
-/// Displays the scaled banner in a regular terminal.
-pub fn display() -> anyhow::Result<()> {
-    println!();
-
-    for line in scaled_lines() {
-        for character in line {
-            let (r, g, b) = rgb_for(character);
-
-            print!("{}", style(character).true_color(r, g, b));
-        }
-
-        println!();
-    }
-
-    println!();
-
-    Ok(())
 }

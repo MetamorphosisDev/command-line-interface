@@ -1,8 +1,8 @@
 mod app;
-mod cli;
-mod commands;
 mod config;
-mod terminal;
+mod features;
+mod system;
+mod ui;
 mod utils;
 
 fn main() {
