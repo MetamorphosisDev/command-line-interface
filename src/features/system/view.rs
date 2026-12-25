@@ -7,7 +7,7 @@ use ratatui::{
 use sysinfo::System;
 
 use crate::{
-    system::{PlatformInfo, SystemData},
+    system::SystemData,
     ui::{theme, widgets},
 };
 
@@ -51,29 +51,29 @@ pub fn render_system(frame: &mut Frame, area: Rect, data: &SystemData) {
         return;
     };
 
-    render_system_overview(frame, overview, &data.platform);
+    render_system_overview(frame, overview, data);
     render_metrics(frame, metrics, &data.system);
     render_storage(frame, storage, &data.disks);
     render_hardware(frame, hardware, data);
     render_network_panel(frame, network, &data.networks);
 }
 
-fn render_system_overview(frame: &mut Frame, area: Rect, data: &PlatformInfo) {
+fn render_system_overview(frame: &mut Frame, area: Rect, data: &SystemData) {
     let lines = vec![
         Line::from(vec![
             Span::styled("OS  ", theme::subtitle()),
             Span::styled(
-                format!("{} {}", data.os_name, data.os_version),
+                format!("{} {}", data.platform.os_name, data.platform.os_version),
                 theme::title(),
             ),
             Span::styled("    HOST  ", theme::subtitle()),
-            Span::styled(data.hostname.clone(), theme::title()),
+            Span::styled(data.platform.hostname.clone(), theme::title()),
         ]),
         Line::from(vec![
             Span::styled("KERNEL  ", theme::subtitle()),
-            Span::styled(data.kernel.clone(), theme::title()),
+            Span::styled(data.platform.kernel.clone(), theme::title()),
             Span::styled("    UPTIME  ", theme::subtitle()),
-            Span::styled(data.uptime.clone(), theme::accent()),
+            Span::styled(data.metrics.uptime.clone(), theme::accent()),
         ]),
     ];
 

@@ -1,6 +1,9 @@
+pub mod battery;
+pub mod cim;
 pub mod collector;
 pub mod hardware;
+pub mod metrics;
 pub mod platform;
+pub mod processes;
 
 pub use collector::{SystemData, collect_system_data};
-pub use platform::PlatformInfo;

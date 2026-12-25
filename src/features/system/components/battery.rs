@@ -5,7 +5,7 @@ use ratatui::{
     widgets::{Block, Borders, Paragraph},
 };
 
-use crate::{system::hardware::BatteryInfo, ui::theme};
+use crate::{system::battery::BatteryInfo, ui::theme};
 
 pub fn render_battery_panel(frame: &mut Frame, area: Rect, battery: Option<&BatteryInfo>) {
     let lines = match battery {
