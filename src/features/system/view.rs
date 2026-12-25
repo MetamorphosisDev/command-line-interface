@@ -17,7 +17,7 @@ use super::components::{
 };
 
 pub fn render_system(frame: &mut Frame, area: Rect, data: &SystemData) {
-    if area.width < 40 || area.height < 25 {
+    if area.width < 40 || area.height < 30 {
         widgets::render_panel(
             frame,
             area,
@@ -34,9 +34,9 @@ pub fn render_system(frame: &mut Frame, area: Rect, data: &SystemData) {
         .direction(Direction::Vertical)
         .constraints([
             Constraint::Length(5),
-            Constraint::Length(9),
+            Constraint::Length(12),
             Constraint::Length(8),
-            Constraint::Length(7),
+            Constraint::Length(11),
             Constraint::Min(5),
         ])
         .split(area);
@@ -96,7 +96,7 @@ fn render_metrics(frame: &mut Frame, area: Rect, system: &System) {
 fn render_hardware(frame: &mut Frame, area: Rect, data: &SystemData) {
     let columns = Layout::default()
         .direction(Direction::Horizontal)
-        .constraints([Constraint::Percentage(50), Constraint::Percentage(50)])
+        .constraints([Constraint::Percentage(65), Constraint::Percentage(35)])
         .split(area);
 
     if let (Some(gpu_area), Some(battery_area)) =

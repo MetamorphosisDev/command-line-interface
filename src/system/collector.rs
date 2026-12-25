@@ -32,5 +32,6 @@ impl SystemData {
         self.system.refresh_memory();
         self.disks.refresh(true);
         self.networks.refresh(true);
+        self.gpus = collect_gpu().unwrap_or_default();
     }
 }

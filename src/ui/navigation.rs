@@ -6,7 +6,6 @@ use ratatui::{
 
 use crate::ui::{theme, widgets};
 
-/// Application pages reachable from the navigation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Page {
     Welcome,
@@ -28,10 +27,8 @@ impl Page {
     }
 }
 
-/// Items shown in the main navigation sidebar.
 pub const MENU_ITEMS: [&str; 5] = ["Dashboard", "System", "Commands", "About", "Exit"];
 
-/// Items shown in the welcome screen menu.
 pub const WELCOME_ITEMS: [&str; 5] = [
     "Open Dashboard",
     "System Information",
@@ -40,12 +37,10 @@ pub const WELCOME_ITEMS: [&str; 5] = [
     "Exit",
 ];
 
-/// Renders the navigation sidebar.
 pub fn render_sidebar(frame: &mut Frame, area: Rect, selected_index: usize) {
     render_navigation(frame, area, selected_index);
 }
 
-/// Renders the navigation panel used by the sidebar and compact layout.
 pub fn render_navigation(frame: &mut Frame, area: Rect, selected_index: usize) {
     let lines = MENU_ITEMS
         .iter()
