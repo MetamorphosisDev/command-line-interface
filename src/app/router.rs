@@ -1,15 +1,13 @@
 use anyhow::Result;
 use clap::Parser;
 
+use super::tui;
 use crate::{
     app::cli::{Cli, Commands},
     config::{APP_AUTHOR, APP_NAME, APP_VERSION},
-    ui::navigation::Page,
+    ui::Page,
 };
 
-use super::tui;
-
-/// Parses the command line and routes it to the matching application page.
 pub fn run() -> Result<()> {
     let cli = Cli::parse();
 

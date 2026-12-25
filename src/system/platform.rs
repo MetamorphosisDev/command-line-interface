@@ -2,7 +2,6 @@ use sysinfo::System;
 
 use crate::utils::format::format_uptime;
 
-/// Static platform information shown in the system overview section.
 pub struct PlatformInfo {
     pub os_name: String,
     pub os_version: String,
@@ -11,8 +10,7 @@ pub struct PlatformInfo {
     pub uptime: String,
 }
 
-/// Collects the static platform information.
-pub fn collect() -> PlatformInfo {
+pub fn collect_platform() -> PlatformInfo {
     PlatformInfo {
         os_name: System::name().unwrap_or_else(|_| "Unknown".to_string()),
         os_version: System::os_version().unwrap_or_else(|_| "Unknown".to_string()),

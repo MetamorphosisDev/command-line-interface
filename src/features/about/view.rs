@@ -9,7 +9,6 @@ use crate::{
     ui::{theme, widgets},
 };
 
-/// Renders the about page.
 pub fn render_about_page(frame: &mut Frame, area: Rect) {
     let lines = vec![
         Line::from(Span::styled("APPLICATION", theme::accent())),

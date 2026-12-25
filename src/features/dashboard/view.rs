@@ -7,16 +7,15 @@ use ratatui::{
 
 use crate::{
     config::{APP_NAME, APP_VERSION},
-    ui::{banner, navigation, theme, widgets},
+    ui::{self, theme, widgets},
 };
 
-/// Renders the welcome screen with banner, intro and menu.
 pub fn render_welcome(frame: &mut Frame, area: Rect, selected: usize) {
     if area.width == 0 || area.height == 0 {
         return;
     }
 
-    let banner_lines = banner::lines();
+    let banner_lines = ui::banner_lines();
     let banner_height = banner_lines.len() as u16;
     let content_height = banner_height + 15;
     let content_width = area.width.min(100);
@@ -96,7 +95,7 @@ fn render_welcome_intro(frame: &mut Frame, area: Rect) {
 }
 
 fn render_welcome_menu(frame: &mut Frame, area: Rect, selected: usize) {
-    let lines = navigation::WELCOME_ITEMS
+    let lines = ui::WELCOME_ITEMS
         .iter()
         .enumerate()
         .map(|(index, item)| {
@@ -117,11 +116,6 @@ fn render_welcome_menu(frame: &mut Frame, area: Rect, selected: usize) {
     widgets::render_panel(frame, area, " GET STARTED ", lines);
 }
 
-// --------------------------------------------------
-// Dashboard
-// --------------------------------------------------
-
-/// Renders the dashboard page with overview and quick command panels.
 pub fn render_dashboard(frame: &mut Frame, area: Rect) {
     let chunks = Layout::default()
         .direction(Direction::Vertical)
@@ -178,31 +172,4 @@ fn render_quick_commands(frame: &mut Frame, area: Rect) {
     ];
 
     widgets::render_panel(frame, area, " QUICK COMMANDS ", lines);
-}
-
-// --------------------------------------------------
-// Commands reference
-// --------------------------------------------------
-
-/// Renders the command reference page.
-pub fn render_commands_page(frame: &mut Frame, area: Rect) {
-    let lines = vec![
-        Line::from(Span::styled("INTERACTIVE", theme::accent())),
-        Line::from(""),
-        widgets::command_line("command-line", "Open the welcome screen"),
-        widgets::command_line("dashboard", "Open the dashboard directly"),
-        widgets::command_line("system", "Display system information"),
-        Line::from(""),
-        Line::from(Span::styled("SUBCOMMANDS", theme::accent())),
-        Line::from(""),
-        widgets::command_line("about", "Show application information"),
-        widgets::command_line("version", "Show version information"),
-        Line::from(""),
-        Line::from(Span::styled("OPTIONS", theme::accent())),
-        Line::from(""),
-        widgets::command_line("--help", "Display help information"),
-        widgets::command_line("--version", "Display version"),
-    ];
-
-    widgets::render_panel(frame, area, " COMMAND REFERENCE ", lines);
 }

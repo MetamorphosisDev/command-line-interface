@@ -17,12 +17,10 @@ use ratatui::{
 };
 
 use crate::{
-    features::{about, dashboard, system},
-    system::collector,
-    ui::{layout, navigation, navigation::Page, theme},
+    features, system,
+    ui::{self, Page},
 };
 
-/// Runs the TUI starting on the given page.
 pub fn run_with_page(initial_page: Page) -> Result<()> {
     enable_raw_mode()?;
 
@@ -68,14 +66,13 @@ fn run_app(
     let mut selected = if initial_page == Page::System { 1 } else { 0 };
     let mut page = initial_page;
 
-    let mut data = collector::new()?;
+    let mut data = system::collect_system_data()?;
 
     loop {
         terminal.draw(|frame| {
             render(frame, selected, page, &data);
         })?;
 
-        // Wait for input, then refresh resource information.
         if event::poll(Duration::from_secs(1))?
             && let Event::Key(key) = event::read()?
         {
@@ -86,18 +83,18 @@ fn run_app(
             match key.code {
                 KeyCode::Up | KeyCode::Char('k') => {
                     selected = if selected == 0 {
-                        navigation::MENU_ITEMS.len() - 1
+                        ui::MENU_ITEMS.len() - 1
                     } else {
                         selected - 1
                     };
                 }
 
                 KeyCode::Down | KeyCode::Char('j') => {
-                    selected = (selected + 1) % navigation::MENU_ITEMS.len();
+                    selected = (selected + 1) % ui::MENU_ITEMS.len();
                 }
 
                 KeyCode::Home => selected = 0,
-                KeyCode::End => selected = navigation::MENU_ITEMS.len() - 1,
+                KeyCode::End => selected = ui::MENU_ITEMS.len() - 1,
 
                 KeyCode::Enter => {
                     page = match selected {
@@ -131,18 +128,14 @@ fn run_app(
     Ok(())
 }
 
-// --------------------------------------------------
-// Root layout
-// --------------------------------------------------
-
-fn render(frame: &mut Frame, selected: usize, page: Page, data: &collector::SystemData) {
+fn render(frame: &mut Frame, selected: usize, page: Page, data: &system::SystemData) {
     let area = frame.area();
 
     if area.width == 0 || area.height == 0 {
         return;
     }
 
-    frame.render_widget(Block::default().style(theme::background()), area);
+    frame.render_widget(Block::default().style(ui::background()), area);
 
     let chunks = Layout::default()
         .direction(Direction::Vertical)
@@ -161,29 +154,25 @@ fn render(frame: &mut Frame, selected: usize, page: Page, data: &collector::Syst
         return;
     };
 
-    layout::render_header(frame, header, page);
+    ui::render_header(frame, header, page);
 
     if page == Page::Welcome {
-        dashboard::view::render_welcome(frame, body, selected);
-    } else if area.width < layout::MIN_TERMINAL_WIDTH || area.height < layout::MIN_TERMINAL_HEIGHT {
+        features::render_welcome(frame, body, selected);
+    } else if area.width < ui::MIN_TERMINAL_WIDTH || area.height < ui::MIN_TERMINAL_HEIGHT {
         render_compact(frame, body, selected, page, data);
     } else {
         render_body(frame, body, selected, page, data);
     }
 
-    layout::render_footer(frame, footer, page);
+    ui::render_footer(frame, footer, page);
 }
-
-// --------------------------------------------------
-// Main body
-// --------------------------------------------------
 
 fn render_body(
     frame: &mut Frame,
     area: Rect,
     selected: usize,
     page: Page,
-    data: &collector::SystemData,
+    data: &system::SystemData,
 ) {
     if area.width <= 2 || area.height <= 2 {
         return;
@@ -200,44 +189,33 @@ fn render_body(
 
     let chunks = Layout::default()
         .direction(Direction::Horizontal)
-        .constraints([
-            Constraint::Length(layout::SIDEBAR_WIDTH),
-            Constraint::Min(0),
-        ])
+        .constraints([Constraint::Length(ui::SIDEBAR_WIDTH), Constraint::Min(0)])
         .split(area);
 
     let (Some(sidebar), Some(main)) = (chunks.first().copied(), chunks.get(1).copied()) else {
         return;
     };
 
-    navigation::render_sidebar(frame, sidebar, selected);
+    ui::render_sidebar(frame, sidebar, selected);
     render_page(frame, main, page, data);
 }
 
-// --------------------------------------------------
-// Page rendering
-// --------------------------------------------------
-
-fn render_page(frame: &mut Frame, area: Rect, page: Page, data: &collector::SystemData) {
+fn render_page(frame: &mut Frame, area: Rect, page: Page, data: &system::SystemData) {
     match page {
-        Page::Welcome => dashboard::view::render_welcome(frame, area, 0),
-        Page::Dashboard => dashboard::view::render_dashboard(frame, area),
-        Page::System => system::view::render_system(frame, area, data),
-        Page::Commands => dashboard::view::render_commands_page(frame, area),
-        Page::About => about::view::render_about_page(frame, area),
+        Page::Welcome => features::render_welcome(frame, area, 0),
+        Page::Dashboard => features::render_dashboard(frame, area),
+        Page::System => features::render_system(frame, area, data),
+        Page::Commands => features::render_commands_page(frame, area),
+        Page::About => features::render_about_page(frame, area),
     }
 }
-
-// --------------------------------------------------
-// Compact layout
-// --------------------------------------------------
 
 fn render_compact(
     frame: &mut Frame,
     area: Rect,
     selected: usize,
     page: Page,
-    data: &collector::SystemData,
+    data: &system::SystemData,
 ) {
     if area.width <= 2 || area.height <= 2 {
         return;
@@ -262,6 +240,6 @@ fn render_compact(
         return;
     };
 
-    navigation::render_navigation(frame, navigation_area, selected);
+    ui::render_navigation(frame, navigation_area, selected);
     render_page(frame, content, page, data);
 }

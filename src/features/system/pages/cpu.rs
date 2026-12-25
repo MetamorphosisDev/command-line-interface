@@ -5,9 +5,9 @@ use ratatui::{
     widgets::{Block, Borders, Gauge, Paragraph},
 };
 
-use crate::ui::theme;
-
 use sysinfo::System;
+
+use crate::ui::theme;
 
 /// Renders the processor panel: name, usage gauge and core count.
 pub fn render_cpu_panel(frame: &mut Frame, area: Rect, system: &System) {

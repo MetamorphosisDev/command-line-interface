@@ -3,12 +3,11 @@ use ratatui::{
     layout::Rect,
     style::Style,
     text::{Line, Span},
-    widgets::{Block, Borders, Paragraph, Wrap},
+    widgets::{Block, Borders, Padding, Paragraph, Wrap},
 };
 
 use super::theme;
 
-/// Renders a titled, bordered panel with wrapped text lines.
 pub fn render_panel(frame: &mut Frame, area: Rect, title: &'static str, lines: Vec<Line<'static>>) {
     if area.width == 0 || area.height == 0 {
         return;
@@ -20,13 +19,12 @@ pub fn render_panel(frame: &mut Frame, area: Rect, title: &'static str, lines: V
             .borders(Borders::ALL)
             .border_style(theme::border())
             .style(theme::surface())
-            .padding(ratatui::widgets::Padding::uniform(1)),
+            .padding(Padding::uniform(1)),
     );
 
     frame.render_widget(panel, area);
 }
 
-/// Builds a label/value line for detail views.
 pub fn info_line(label: &str, value: &str, value_style: Style) -> Line<'static> {
     Line::from(vec![
         Span::styled(format!("{label:<11}"), theme::subtitle()),
@@ -34,7 +32,6 @@ pub fn info_line(label: &str, value: &str, value_style: Style) -> Line<'static> 
     ])
 }
 
-/// Builds a command/description line for the command reference views.
 pub fn command_line(command: &str, description: &str) -> Line<'static> {
     Line::from(vec![
         Span::styled(format!("{command:<14}"), theme::title()),

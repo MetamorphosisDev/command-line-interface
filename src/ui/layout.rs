@@ -6,10 +6,7 @@ use ratatui::{
     widgets::{Block, Borders, Padding, Paragraph},
 };
 
-use crate::{
-    config::{APP_NAME, APP_VERSION},
-    ui::navigation::Page,
-};
+use crate::config::{APP_NAME, APP_VERSION};
 
 use super::{colors, theme};
 
@@ -20,7 +17,7 @@ pub const SIDEBAR_WIDTH: u16 = 26;
 pub const MIN_TERMINAL_WIDTH: u16 = 100;
 pub const MIN_TERMINAL_HEIGHT: u16 = 30;
 
-pub fn render_header(frame: &mut Frame, area: Rect, page: Page) {
+pub fn render_header(frame: &mut Frame, area: Rect, page: super::navigation::Page) {
     if area.width == 0 || area.height == 0 {
         return;
     }
@@ -69,7 +66,7 @@ pub fn render_header(frame: &mut Frame, area: Rect, page: Page) {
     frame.render_widget(status, status_area);
 }
 
-pub fn render_footer(frame: &mut Frame, area: Rect, page: Page) {
+pub fn render_footer(frame: &mut Frame, area: Rect, page: super::navigation::Page) {
     if area.width == 0 || area.height == 0 {
         return;
     }
@@ -83,7 +80,7 @@ pub fn render_footer(frame: &mut Frame, area: Rect, page: Page) {
         Span::styled("SELECT ", theme::subtitle()),
     ];
 
-    if page != Page::Welcome {
+    if page != super::navigation::Page::Welcome {
         spans.push(Span::styled(" ESC ", theme::accent()));
         spans.push(Span::styled("BACK ", theme::subtitle()));
     }

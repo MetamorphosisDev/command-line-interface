@@ -41,17 +41,17 @@ pub const WELCOME_ITEMS: [&str; 5] = [
 ];
 
 /// Renders the navigation sidebar.
-pub fn render_sidebar(frame: &mut Frame, area: Rect, selected: usize) {
-    render_navigation(frame, area, selected);
+pub fn render_sidebar(frame: &mut Frame, area: Rect, selected_index: usize) {
+    render_navigation(frame, area, selected_index);
 }
 
 /// Renders the navigation panel used by the sidebar and compact layout.
-pub fn render_navigation(frame: &mut Frame, area: Rect, selected: usize) {
+pub fn render_navigation(frame: &mut Frame, area: Rect, selected_index: usize) {
     let lines = MENU_ITEMS
         .iter()
         .enumerate()
         .map(|(index, item)| {
-            if index == selected {
+            if index == selected_index {
                 Line::from(vec![
                     Span::styled(" › ", theme::accent()),
                     Span::styled(*item, theme::selected()),

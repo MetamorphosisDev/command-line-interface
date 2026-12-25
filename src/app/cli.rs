@@ -13,15 +13,8 @@ pub struct Cli {
 
 #[derive(Subcommand, Debug)]
 pub enum Commands {
-    /// Open interactive dashboard
     Dashboard,
-
-    /// Display system information
     System,
-
-    /// Display application information
     About,
-
-    /// Display application version
     Version,
 }

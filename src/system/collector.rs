@@ -1,9 +1,7 @@
 use anyhow::Result;
 use sysinfo::{Disks, System};
 
-use super::platform::PlatformInfo;
-
-use crate::system::platform;
+use super::platform::{PlatformInfo, collect_platform};
 
 /// Live system and disk information collected for the TUI.
 ///
@@ -16,9 +14,9 @@ pub struct SystemData {
 }
 
 /// Collects the initial system and disk information for the TUI.
-pub fn new() -> Result<SystemData> {
+pub fn collect_system_data() -> Result<SystemData> {
     Ok(SystemData {
-        platform: platform::collect(),
+        platform: collect_platform(),
         system: System::new_all()?,
         disks: Disks::new_with_refreshed_list()?,
     })

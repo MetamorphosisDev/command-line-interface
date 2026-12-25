@@ -16,7 +16,6 @@ fn rgb_for(character: char) -> (u8, u8, u8) {
     }
 }
 
-/// Reduces the banner dimensions while preserving its colors.
 fn scaled_lines() -> Vec<Vec<char>> {
     let source: Vec<Vec<char>> = BANNER.lines().map(|line| line.chars().collect()).collect();
 
@@ -49,7 +48,7 @@ fn scaled_lines() -> Vec<Vec<char>> {
 }
 
 /// Returns colored and scaled banner lines for Ratatui.
-pub fn lines() -> Vec<Line<'static>> {
+pub fn banner_lines() -> Vec<Line<'static>> {
     scaled_lines()
         .into_iter()
         .map(|line| {

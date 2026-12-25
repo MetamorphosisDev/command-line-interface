@@ -1,4 +1,3 @@
-/// Formats a byte count into a human readable value (e.g. "1.25 GB").
 pub fn format_bytes(bytes: u64) -> String {
     const UNITS: [&str; 5] = ["B", "KB", "MB", "GB", "TB"];
 
