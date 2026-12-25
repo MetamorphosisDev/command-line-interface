@@ -8,7 +8,7 @@ use ratatui::{
 
 use super::theme;
 
-pub fn render_panel(frame: &mut Frame, area: Rect, title: &'static str, lines: Vec<Line<'static>>) {
+pub fn render_panel<'a>(frame: &mut Frame, area: Rect, title: &'static str, lines: Vec<Line<'a>>) {
     if area.width == 0 || area.height == 0 {
         return;
     }

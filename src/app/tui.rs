@@ -212,7 +212,7 @@ fn render_body(
 fn render_page(frame: &mut Frame, area: Rect, page: Page, data: &system::SystemData) {
     match page {
         Page::Welcome => features::render_welcome(frame, area, 0),
-        Page::Dashboard => features::render_dashboard(frame, area),
+        Page::Dashboard => features::render_dashboard(frame, area, data),
         Page::System => features::render_system(frame, area, data),
         Page::Cpu => features::render_cpu_page(frame, area, data),
         Page::Memory => features::render_memory_page(frame, area, data),
