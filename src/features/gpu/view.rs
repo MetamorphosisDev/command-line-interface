@@ -7,15 +7,12 @@
 
 use ratatui::{
     Frame,
-    layout::{Constraint, Direction, Layout, Rect},
+    layout::Rect,
     text::{Line, Span},
     widgets::{Block, Borders, Paragraph},
 };
 
-use crate::{
-    system::SystemData,
-    ui::theme,
-};
+use crate::{system::SystemData, ui::theme};
 
 /// Renders the dedicated GPU monitoring page.
 pub fn render_gpu_page(frame: &mut Frame, area: Rect, data: &SystemData) {
@@ -72,10 +69,7 @@ pub fn render_gpu_page(frame: &mut Frame, area: Rect, data: &SystemData) {
             Span::styled("VRAM TOTAL  ", theme::subtitle()),
             Span::styled(gpu.adapter_ram.as_str(), theme::title()),
             Span::styled("  USED  ", theme::subtitle()),
-            Span::styled(
-                gpu.memory_used.as_deref().unwrap_or("N/A"),
-                theme::title(),
-            ),
+            Span::styled(gpu.memory_used.as_deref().unwrap_or("N/A"), theme::title()),
         ]));
 
         lines.push(Line::from(vec![
@@ -93,10 +87,7 @@ pub fn render_gpu_page(frame: &mut Frame, area: Rect, data: &SystemData) {
 
         lines.push(Line::from(vec![
             Span::styled("TEMPERATURE  ", theme::subtitle()),
-            Span::styled(
-                gpu.temperature.as_deref().unwrap_or("N/A"),
-                theme::title(),
-            ),
+            Span::styled(gpu.temperature.as_deref().unwrap_or("N/A"), theme::title()),
             Span::styled("  GRAPHICS CLOCK  ", theme::subtitle()),
             Span::styled(
                 gpu.graphics_clock.as_deref().unwrap_or("N/A"),
@@ -108,10 +99,7 @@ pub fn render_gpu_page(frame: &mut Frame, area: Rect, data: &SystemData) {
             Span::styled("MEMORY CLOCK  ", theme::subtitle()),
             Span::styled("N/A", theme::subtitle()),
             Span::styled("  POWER  ", theme::subtitle()),
-            Span::styled(
-                gpu.power_usage.as_deref().unwrap_or("N/A"),
-                theme::title(),
-            ),
+            Span::styled(gpu.power_usage.as_deref().unwrap_or("N/A"), theme::title()),
         ]));
     }
 

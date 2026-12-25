@@ -6,16 +6,12 @@
 
 use ratatui::{
     Frame,
-    layout::{Constraint, Direction, Layout, Rect},
+    layout::Rect,
     text::{Line, Span},
     widgets::{Block, Borders, Paragraph},
 };
 
-use crate::{
-    system::SystemData,
-    ui::theme,
-    utils::format::format_bytes,
-};
+use crate::{system::SystemData, ui::theme, utils::format::format_bytes};
 
 /// Renders the dedicated storage page.
 pub fn render_storage_page(frame: &mut Frame, area: Rect, data: &SystemData) {
@@ -47,7 +43,6 @@ pub fn render_storage_page(frame: &mut Frame, area: Rect, data: &SystemData) {
 
     let mut total_capacity = 0u64;
     let mut total_used = 0u64;
-    let mut total_available = 0u64;
     let mut low_space_warnings: Vec<String> = Vec::new();
 
     for disk in data.disks.iter() {
@@ -57,7 +52,6 @@ pub fn render_storage_page(frame: &mut Frame, area: Rect, data: &SystemData) {
 
         total_capacity += total;
         total_used += used;
-        total_available += available;
 
         let usage = if total > 0 {
             used as f64 / total as f64 * 100.0
@@ -92,10 +86,7 @@ pub fn render_storage_page(frame: &mut Frame, area: Rect, data: &SystemData) {
     // Physical disk summary from CIM data
     if !data.hardware.disks.is_empty() {
         lines.push(Line::from(""));
-        lines.push(Line::from(Span::styled(
-            "PHYSICAL DRIVES",
-            theme::accent(),
-        )));
+        lines.push(Line::from(Span::styled("PHYSICAL DRIVES", theme::accent())));
         lines.push(Line::from(""));
 
         for disk in &data.hardware.disks {
@@ -142,7 +133,10 @@ pub fn render_storage_page(frame: &mut Frame, area: Rect, data: &SystemData) {
         Span::styled(format_bytes(total_capacity), theme::title()),
         Span::styled("    USED  ", theme::subtitle()),
         Span::styled(format_bytes(total_used), theme::title()),
-        Span::styled(format!("{overall_usage:.1}%"), memory_status_style(overall_usage)),
+        Span::styled(
+            format!("{overall_usage:.1}%"),
+            memory_status_style(overall_usage),
+        ),
     ]));
 
     // Low space warnings

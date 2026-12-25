@@ -11,11 +11,7 @@ use ratatui::{
     widgets::{Block, Borders, Gauge, Paragraph},
 };
 
-use crate::{
-    system::battery::BatteryInfo,
-    system::SystemData,
-    ui::theme,
-};
+use crate::{system::SystemData, system::battery::BatteryInfo, ui::theme};
 
 /// Renders the dedicated battery and power page.
 pub fn render_battery_page(frame: &mut Frame, area: Rect, data: &SystemData) {
@@ -61,13 +57,20 @@ fn render_battery_details(frame: &mut Frame, area: Rect, battery: &BatteryInfo) 
         ])
         .split(area);
 
-    let (Some(name_area), Some(status_area), Some(runtime_area), Some(health_area), Some(detail_area)) = (
+    let (
+        Some(name_area),
+        Some(status_area),
+        Some(runtime_area),
+        Some(health_area),
+        Some(detail_area),
+    ) = (
         sections.first().copied(),
         sections.get(1).copied(),
         sections.get(2).copied(),
         sections.get(3).copied(),
         sections.get(4).copied(),
-    ) else {
+    )
+    else {
         return;
     };
 
