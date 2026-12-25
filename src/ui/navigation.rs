@@ -14,6 +14,8 @@ pub enum Page {
     Cpu,
     Memory,
     Storage,
+    Gpu,
+    Battery,
     Commands,
     About,
 }
@@ -27,29 +29,35 @@ impl Page {
             Self::Cpu => "CPU",
             Self::Memory => "MEMORY",
             Self::Storage => "STORAGE",
+            Self::Gpu => "GPU",
+            Self::Battery => "BATTERY",
             Self::Commands => "COMMANDS",
             Self::About => "ABOUT",
         }
     }
 }
 
-pub const MENU_ITEMS: [&str; 8] = [
+pub const MENU_ITEMS: [&str; 10] = [
     "Dashboard",
     "System",
     "CPU",
     "Memory",
     "Storage",
+    "GPU",
+    "Battery",
     "Commands",
     "About",
     "Exit",
 ];
 
-pub const WELCOME_ITEMS: [&str; 8] = [
+pub const WELCOME_ITEMS: [&str; 10] = [
     "Open Dashboard",
     "System Information",
     "CPU Details",
     "Memory Details",
     "Storage Details",
+    "GPU Details",
+    "Battery Details",
     "Browse Commands",
     "About",
     "Exit",
