@@ -108,9 +108,10 @@ fn run_app(
                         7 => Page::Network,
                         8 => Page::Process,
                         9 => Page::OsFirmware,
-                        10 => Page::Commands,
-                        11 => Page::About,
-                        12 => break,
+                        10 => Page::Diagnostics,
+                        11 => Page::Commands,
+                        12 => Page::About,
+                        13 => break,
                         _ => page,
                     };
                 }
@@ -221,6 +222,7 @@ fn render_page(frame: &mut Frame, area: Rect, page: Page, data: &system::SystemD
         Page::Network => features::render_network_page(frame, area, data),
         Page::Process => features::render_process_page(frame, area, data),
         Page::OsFirmware => features::render_os_firmware_page(frame, area, data),
+        Page::Diagnostics => features::render_diagnostics_page(frame, area, data),
         Page::Commands => features::render_commands_page(frame, area),
         Page::About => features::render_about_page(frame, area),
     }

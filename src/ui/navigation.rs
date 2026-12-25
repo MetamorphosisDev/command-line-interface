@@ -19,6 +19,7 @@ pub enum Page {
     Network,
     Process,
     OsFirmware,
+    Diagnostics,
     Commands,
     About,
 }
@@ -37,13 +38,14 @@ impl Page {
             Self::Network => "NETWORK",
             Self::Process => "PROCESSES",
             Self::OsFirmware => "OS / FIRMWARE",
+            Self::Diagnostics => "DIAGNOSTICS",
             Self::Commands => "COMMANDS",
             Self::About => "ABOUT",
         }
     }
 }
 
-pub const MENU_ITEMS: [&str; 13] = [
+pub const MENU_ITEMS: [&str; 14] = [
     "Dashboard",
     "System",
     "CPU",
@@ -54,12 +56,13 @@ pub const MENU_ITEMS: [&str; 13] = [
     "Network",
     "Process",
     "OS / Firmware",
+    "Diagnostics",
     "Commands",
     "About",
     "Exit",
 ];
 
-pub const WELCOME_ITEMS: [&str; 13] = [
+pub const WELCOME_ITEMS: [&str; 14] = [
     "Open Dashboard",
     "System Information",
     "CPU Details",
@@ -70,6 +73,7 @@ pub const WELCOME_ITEMS: [&str; 13] = [
     "Network Details",
     "Process Details",
     "OS / Firmware Details",
+    "Diagnostics Center",
     "Browse Commands",
     "About",
     "Exit",
