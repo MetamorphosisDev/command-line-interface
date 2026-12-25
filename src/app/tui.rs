@@ -105,9 +105,11 @@ fn run_app(
                         4 => Page::Storage,
                         5 => Page::Gpu,
                         6 => Page::Battery,
-                        7 => Page::Commands,
-                        8 => Page::About,
-                        9 => break,
+                        7 => Page::Network,
+                        8 => Page::Process,
+                        9 => Page::Commands,
+                        10 => Page::About,
+                        11 => break,
                         _ => page,
                     };
                 }
@@ -215,6 +217,8 @@ fn render_page(frame: &mut Frame, area: Rect, page: Page, data: &system::SystemD
         Page::Storage => features::render_storage_page(frame, area, data),
         Page::Gpu => features::render_gpu_page(frame, area, data),
         Page::Battery => features::render_battery_page(frame, area, data),
+        Page::Network => features::render_network_page(frame, area, data),
+        Page::Process => features::render_process_page(frame, area, data),
         Page::Commands => features::render_commands_page(frame, area),
         Page::About => features::render_about_page(frame, area),
     }
