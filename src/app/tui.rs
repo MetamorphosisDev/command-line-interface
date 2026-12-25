@@ -100,9 +100,11 @@ fn run_app(
                     page = match selected {
                         0 => Page::Dashboard,
                         1 => Page::System,
-                        2 => Page::Commands,
-                        3 => Page::About,
-                        4 => break,
+                        2 => Page::Cpu,
+                        3 => Page::Memory,
+                        4 => Page::Commands,
+                        5 => Page::About,
+                        6 => break,
                         _ => page,
                     };
                 }
@@ -205,6 +207,8 @@ fn render_page(frame: &mut Frame, area: Rect, page: Page, data: &system::SystemD
         Page::Welcome => features::render_welcome(frame, area, 0),
         Page::Dashboard => features::render_dashboard(frame, area),
         Page::System => features::render_system(frame, area, data),
+        Page::Cpu => features::render_cpu_page(frame, area, data),
+        Page::Memory => features::render_memory_page(frame, area, data),
         Page::Commands => features::render_commands_page(frame, area),
         Page::About => features::render_about_page(frame, area),
     }
