@@ -18,6 +18,7 @@ pub enum Page {
     Battery,
     Network,
     Process,
+    OsFirmware,
     Commands,
     About,
 }
@@ -35,13 +36,14 @@ impl Page {
             Self::Battery => "BATTERY",
             Self::Network => "NETWORK",
             Self::Process => "PROCESSES",
+            Self::OsFirmware => "OS / FIRMWARE",
             Self::Commands => "COMMANDS",
             Self::About => "ABOUT",
         }
     }
 }
 
-pub const MENU_ITEMS: [&str; 12] = [
+pub const MENU_ITEMS: [&str; 13] = [
     "Dashboard",
     "System",
     "CPU",
@@ -51,12 +53,13 @@ pub const MENU_ITEMS: [&str; 12] = [
     "Battery",
     "Network",
     "Process",
+    "OS / Firmware",
     "Commands",
     "About",
     "Exit",
 ];
 
-pub const WELCOME_ITEMS: [&str; 12] = [
+pub const WELCOME_ITEMS: [&str; 13] = [
     "Open Dashboard",
     "System Information",
     "CPU Details",
@@ -66,6 +69,7 @@ pub const WELCOME_ITEMS: [&str; 12] = [
     "Battery Details",
     "Network Details",
     "Process Details",
+    "OS / Firmware Details",
     "Browse Commands",
     "About",
     "Exit",

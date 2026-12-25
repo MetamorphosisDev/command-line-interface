@@ -107,9 +107,10 @@ fn run_app(
                         6 => Page::Battery,
                         7 => Page::Network,
                         8 => Page::Process,
-                        9 => Page::Commands,
-                        10 => Page::About,
-                        11 => break,
+                        9 => Page::OsFirmware,
+                        10 => Page::Commands,
+                        11 => Page::About,
+                        12 => break,
                         _ => page,
                     };
                 }
@@ -219,6 +220,7 @@ fn render_page(frame: &mut Frame, area: Rect, page: Page, data: &system::SystemD
         Page::Battery => features::render_battery_page(frame, area, data),
         Page::Network => features::render_network_page(frame, area, data),
         Page::Process => features::render_process_page(frame, area, data),
+        Page::OsFirmware => features::render_os_firmware_page(frame, area, data),
         Page::Commands => features::render_commands_page(frame, area),
         Page::About => features::render_about_page(frame, area),
     }
