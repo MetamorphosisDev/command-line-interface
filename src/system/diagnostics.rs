@@ -1,19 +1,5 @@
-//! System diagnostics evaluation.
-//!
-//! Evaluates collected metrics against sensible thresholds and produces a
-//! list of actionable findings. Pure logic — no I/O, no UI. Callers decide
-//! how to present results.
-//!
-//! Thresholds:
-//!   CPU:        warning  >= 75%, critical >= 90%
-//!   Memory:     warning  >= 80%, critical >= 90%
-//!   Storage:    warning  >= 85%, critical >= 95%
-//!   GPU temp:   warning  >= 80°C, critical >= 90°C
-//!   Battery:    warning  < 60% health, critical < 40% health
-
 use crate::system::SystemData;
 
-/// Severity of a diagnostic finding.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Severity {
     Info,
@@ -31,7 +17,6 @@ impl Severity {
     }
 }
 
-/// A single diagnostic finding with explanation and recommendation.
 #[derive(Debug, Clone)]
 pub struct Diagnostic {
     pub severity: Severity,
@@ -40,8 +25,6 @@ pub struct Diagnostic {
     pub recommendation: String,
 }
 
-/// Evaluates all available data and returns active diagnostics, sorted by
-/// severity (most severe first).
 pub fn evaluate(data: &SystemData) -> Vec<Diagnostic> {
     let mut findings: Vec<Diagnostic> = Vec::new();
 

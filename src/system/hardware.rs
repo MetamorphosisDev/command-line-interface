@@ -1,9 +1,3 @@
-//! Graphics adapter collection.
-//!
-//! GPU enumeration is static (names, drivers, VRAM, type) and runs once at
-//! startup. NVIDIA telemetry is dynamic and only runs when `nvidia-smi` is
-//! available, so it is refreshed on a slow interval, never per frame.
-
 use std::process::Command;
 
 use anyhow::Result;
@@ -27,8 +21,6 @@ pub struct GpuInfo {
     pub power_usage: Option<String>,
 }
 
-/// Enumerates graphics adapters via CIM and classifies each one.
-/// This is the static half of GPU collection: safe to call once.
 pub fn collect_gpu_static() -> Result<Vec<GpuInfo>> {
     let output = run_powershell(
         "Get-CimInstance Win32_VideoController | \
@@ -65,10 +57,6 @@ pub fn collect_gpu_static() -> Result<Vec<GpuInfo>> {
         .collect())
 }
 
-/// Layers live NVIDIA telemetry (utilization, temperature, clocks, power,
-/// VRAM usage) onto the enumerated adapters. No-ops when `nvidia-smi` is
-/// missing or reports nothing for an adapter, so Intel/AMD GPUs are left
-/// untouched. Safe to call periodically.
 pub fn refresh_gpu_telemetry(gpus: &mut [GpuInfo]) {
     let Some(telemetry) = read_nvidia_telemetry() else {
         return;
@@ -122,7 +110,6 @@ struct NvSample {
     power_usage: Option<String>,
 }
 
-/// Reads `nvidia-smi` once and returns samples keyed by GPU name.
 fn read_nvidia_telemetry() -> Option<std::collections::HashMap<String, NvSample>> {
     let output = Command::new("nvidia-smi")
         .args([

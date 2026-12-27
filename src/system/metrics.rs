@@ -1,10 +1,5 @@
 use std::collections::VecDeque;
 
-/// Bounded history.
-///
-/// Keeps at most `capacity` samples; the oldest sample is dropped when the
-/// buffer is full, so memory usage stays constant no matter how long the
-/// application runs.
 #[derive(Debug, Clone, Default)]
 pub struct History<T> {
     samples: VecDeque<T>,
@@ -19,7 +14,6 @@ impl<T: Clone + Into<f64>> History<T> {
         }
     }
 
-    /// Adds a sample, evicting the oldest one when the bound is reached.
     pub fn push(&mut self, sample: impl Into<T>) {
         if self.samples.len() == self.capacity {
             self.samples.pop_front();
@@ -27,7 +21,6 @@ impl<T: Clone + Into<f64>> History<T> {
         self.samples.push_back(sample.into());
     }
 
-    /// Samples oldest-first.
     pub fn iter(&self) -> impl Iterator<Item = &T> {
         self.samples.iter()
     }
@@ -44,8 +37,6 @@ impl<T: Clone + Into<f64>> History<T> {
         self.samples.is_empty()
     }
 
-    /// Mean of the most recent samples as a floating point value, or `0.0`
-    /// when empty.
     pub fn average(&self, count: usize) -> f64 {
         if count == 0 || self.samples.is_empty() {
             return 0.0;
