@@ -69,10 +69,11 @@ fn run_app(
     let mut page = initial_page;
 
     let mut data = system::collect_system_data()?;
+    let mut uuid_value = uuid::Uuid::new_v4().to_string();
 
     loop {
         terminal.draw(|frame| {
-            render(frame, selected, page, &data);
+            render(frame, selected, page, &data, &uuid_value);
         })?;
 
         if event::poll(Duration::from_secs(1))?
@@ -99,6 +100,14 @@ fn run_app(
 
                 KeyCode::Home => selected = 0,
                 KeyCode::End => selected = menu_len - 1,
+
+                KeyCode::Enter if page == Page::Uuid => {
+                    uuid_value = uuid::Uuid::new_v4().to_string();
+                }
+
+                KeyCode::Char('g') if page == Page::Uuid => {
+                    uuid_value = uuid::Uuid::new_v4().to_string();
+                }
 
                 KeyCode::Enter => {
                     if page == Page::Welcome {
@@ -147,7 +156,13 @@ fn run_app(
     Ok(())
 }
 
-fn render(frame: &mut Frame, selected: usize, page: Page, data: &system::SystemData) {
+fn render(
+    frame: &mut Frame,
+    selected: usize,
+    page: Page,
+    data: &system::SystemData,
+    uuid_value: &str,
+) {
     let area = frame.area();
 
     if area.width == 0 || area.height == 0 {
@@ -178,9 +193,9 @@ fn render(frame: &mut Frame, selected: usize, page: Page, data: &system::SystemD
     if page == Page::Welcome {
         features::dashboard::render_welcome(frame, body, selected);
     } else if area.width < ui::MIN_TERMINAL_WIDTH || area.height < ui::MIN_TERMINAL_HEIGHT {
-        render_compact(frame, body, selected, page, data);
+        render_compact(frame, body, selected, page, data, uuid_value);
     } else {
-        render_body(frame, body, selected, page, data);
+        render_body(frame, body, selected, page, data, uuid_value);
     }
 
     ui::render_footer(frame, footer, page);
@@ -192,6 +207,7 @@ fn render_body(
     selected: usize,
     page: Page,
     data: &system::SystemData,
+    uuid_value: &str,
 ) {
     if area.width <= 2 || area.height <= 2 {
         return;
@@ -216,10 +232,16 @@ fn render_body(
     };
 
     ui::render_sidebar(frame, sidebar, selected);
-    render_page(frame, main, page, data);
+    render_page(frame, main, page, data, uuid_value);
 }
 
-fn render_page(frame: &mut Frame, area: Rect, page: Page, data: &system::SystemData) {
+fn render_page(
+    frame: &mut Frame,
+    area: Rect,
+    page: Page,
+    data: &system::SystemData,
+    uuid_value: &str,
+) {
     match page {
         Page::Welcome => features::dashboard::render_welcome(frame, area, 0),
         Page::Dashboard => features::dashboard::render_dashboard(frame, area, data),
@@ -234,6 +256,7 @@ fn render_page(frame: &mut Frame, area: Rect, page: Page, data: &system::SystemD
         Page::OsFirmware => features::system::render_os_firmware_page(frame, area, data),
         Page::Diagnostics => features::system::render_diagnostics_page(frame, area, data),
         Page::Commands => features::tools::render_commands_page(frame, area),
+        Page::Uuid => features::tools::uuid::render_uuid_page(frame, area, uuid_value),
         Page::About => features::about::render_about_page(frame, area),
     }
 }
@@ -244,6 +267,7 @@ fn render_compact(
     selected: usize,
     page: Page,
     data: &system::SystemData,
+    uuid_value: &str,
 ) {
     if area.width <= 2 || area.height <= 2 {
         return;
@@ -269,5 +293,5 @@ fn render_compact(
     };
 
     ui::render_navigation(frame, navigation_area, selected);
-    render_page(frame, content, page, data);
+    render_page(frame, content, page, data, uuid_value);
 }

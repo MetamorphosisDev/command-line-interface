@@ -21,6 +21,7 @@ pub enum Page {
     OsFirmware,
     Diagnostics,
     Commands,
+    Uuid,
     About,
 }
 
@@ -40,6 +41,7 @@ impl Page {
             Self::OsFirmware => "OS / FIRMWARE",
             Self::Diagnostics => "DIAGNOSTICS",
             Self::Commands => "COMMANDS",
+            Self::Uuid => "UUID GENERATOR",
             Self::About => "ABOUT",
         }
     }
@@ -53,7 +55,7 @@ pub struct MenuItem {
     pub page: Option<Page>,
 }
 
-pub const MENU_ITEMS: [MenuItem; 14] = [
+pub const MENU_ITEMS: [MenuItem; 15] = [
     MenuItem {
         label: "Dashboard",
         welcome_label: "Open Dashboard",
@@ -125,6 +127,12 @@ pub const MENU_ITEMS: [MenuItem; 14] = [
         welcome_label: "Browse Commands",
         section: Some("TOOLS"),
         page: Some(Page::Commands),
+    },
+    MenuItem {
+        label: "UUID Generator",
+        welcome_label: "Generate UUID",
+        section: None,
+        page: Some(Page::Uuid),
     },
     MenuItem {
         label: "About",
