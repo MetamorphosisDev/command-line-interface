@@ -13,7 +13,7 @@
 
 // pub const SUCCESS: Color = Color::Rgb(114, 230, 208);
 
-use ratatui::style::Color;
+use ratatui::style::{Color, Modifier, Style};
 
 // Background
 pub const BACKGROUND: Color = Color::Rgb(248, 250, 252);
@@ -31,3 +31,10 @@ pub const ACCENT: Color = Color::Rgb(37, 99, 235);
 
 // Status
 pub const SUCCESS: Color = Color::Rgb(22, 163, 74);
+
+pub fn selected() -> Style {
+    Style::default()
+        .fg(Color::White)
+        .bg(ACCENT)
+        .add_modifier(Modifier::BOLD)
+}

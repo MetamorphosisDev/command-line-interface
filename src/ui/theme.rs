@@ -1,4 +1,4 @@
-use ratatui::style::{Modifier, Style};
+use ratatui::style::{Color, Modifier, Style};
 
 use super::colors;
 
@@ -28,11 +28,10 @@ pub fn accent() -> Style {
 
 pub fn selected() -> Style {
     Style::default()
-        .fg(colors::ACCENT)
-        .bg(colors::SURFACE_HOVER)
+        .fg(Color::White)
+        .bg(colors::ACCENT)
         .add_modifier(Modifier::BOLD)
 }
-
 pub fn border() -> Style {
     Style::default().fg(colors::BORDER)
 }
