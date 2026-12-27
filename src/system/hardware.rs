@@ -11,7 +11,7 @@ pub struct GpuInfo {
     pub adapter_ram: String,
     pub gpu_type: String,
 
-    // NVIDIA telemetry (when available)
+    // NVIDIA
     pub gpu_utilization: Option<String>,
     pub memory_used: Option<String>,
     pub memory_total: Option<String>,
