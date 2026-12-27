@@ -12,7 +12,6 @@ pub fn format_bytes(bytes: u64) -> String {
     format!("{size:.2} {}", UNITS[unit])
 }
 
-/// Formats an uptime in seconds into a compact "X days, Y hours, Z minutes" value.
 pub fn format_uptime(seconds: u64) -> String {
     let days = seconds / 86_400;
     let hours = (seconds % 86_400) / 3_600;
