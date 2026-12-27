@@ -47,7 +47,6 @@ fn scaled_lines() -> Vec<Vec<char>> {
         .collect()
 }
 
-/// Returns colored and scaled banner lines for Ratatui.
 pub fn banner_lines() -> Vec<Line<'static>> {
     scaled_lines()
         .into_iter()

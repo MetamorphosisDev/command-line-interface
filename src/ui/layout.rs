@@ -10,10 +10,8 @@ use crate::config::{APP_NAME, APP_VERSION};
 
 use super::{colors, theme};
 
-/// Width of the navigation sidebar in the main body layout.
 pub const SIDEBAR_WIDTH: u16 = 26;
 
-/// Minimum terminal size before the app switches to the compact layout.
 pub const MIN_TERMINAL_WIDTH: u16 = 100;
 pub const MIN_TERMINAL_HEIGHT: u16 = 30;
 
