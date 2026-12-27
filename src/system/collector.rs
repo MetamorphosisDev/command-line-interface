@@ -1,18 +1,3 @@
-//! System data collection and refresh.
-//!
-//! Data is split by change frequency:
-//!
-//! - **Static** — platform, motherboard, BIOS, physical disks, network
-//!   adapter identity. Collected once at startup, never re-polled.
-//! - **Fast** (per UI frame, ~1 s) — CPU usage, memory, disk free space,
-//!   network throughput. All cheap sysinfo calls.
-//! - **Slow** (every ~5 s) — process list, NVIDIA telemetry, battery.
-//!   These spawn external processes or do heavier work, so they run on a
-//!   longer interval.
-//!
-//! CPU and memory histories are bounded so long-running sessions do not
-//! grow unbounded.
-
 use std::time::Duration;
 
 use anyhow::Result;
@@ -27,10 +12,8 @@ use super::{
     processes::{ProcessEntry, refresh_processes, refresh_processes_light},
 };
 
-/// Bounded history length (samples) for CPU/memory trend data.
 const HISTORY_CAPACITY: usize = 120;
 
-/// Interval between slow refreshes (processes, NVIDIA, battery).
 const SLOW_REFRESH_INTERVAL: Duration = Duration::from_secs(5);
 
 pub struct SystemData {
@@ -54,7 +37,6 @@ pub struct SystemData {
     slow_since: std::time::Instant,
 }
 
-/// Collects the full system snapshot for first display.
 pub fn collect_system_data() -> Result<SystemData> {
     let system = System::new_with_specifics(
         sysinfo::RefreshKind::nothing()
@@ -88,8 +70,6 @@ pub fn collect_system_data() -> Result<SystemData> {
 }
 
 impl SystemData {
-    /// Refreshes fast-changing data (CPU, memory, disks, networks).
-    /// Intended to run on every UI frame.
     pub fn refresh_fast(&mut self) {
         self.system.refresh_cpu_usage();
         self.system
@@ -102,8 +82,6 @@ impl SystemData {
         self.memory_history.push(memory_usage_percent(&self.system));
     }
 
-    /// Refreshes slow-changing data (processes, NVIDIA telemetry, battery).
-    /// Intended to run at most every `SLOW_REFRESH_INTERVAL`.
     pub fn refresh_slow(&mut self) {
         self.slow_since = std::time::Instant::now();
 
@@ -116,20 +94,24 @@ impl SystemData {
         self.processes = refresh_processes(&mut self.system, 32);
     }
 
-    /// Refreshes process CPU/memory numbers only (lightweight), for the
-    /// process table's per-frame update.
     pub fn refresh_processes_light(&mut self) {
         refresh_processes_light(&mut self.system);
     }
 
-    /// Returns `true` when the slow refresh is due.
     pub fn slow_refresh_due(&self) -> bool {
         self.slow_since.elapsed() >= SLOW_REFRESH_INTERVAL
     }
 
-    /// Current memory usage as a 0-100 percentage.
     pub fn memory_percent(&self) -> f32 {
         memory_usage_percent(&self.system)
+    }
+
+    pub fn refresh(&mut self) {
+        self.refresh_fast();
+
+        if self.slow_refresh_due() {
+            self.refresh_slow();
+        }
     }
 }
 
@@ -142,16 +124,4 @@ fn memory_usage_percent(system: &System) -> f32 {
     }
 
     ((used as f64 / total as f64) * 100.0) as f32
-}
-
-/// Convenience for the TUI loop: run a fast refresh plus a slow refresh
-/// when the interval has elapsed.
-impl SystemData {
-    pub fn refresh(&mut self) {
-        self.refresh_fast();
-
-        if self.slow_refresh_due() {
-            self.refresh_slow();
-        }
-    }
 }

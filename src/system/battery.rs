@@ -1,8 +1,3 @@
-//! Battery and power collection via CIM.
-//!
-//! Battery data changes slowly, so this runs on the slow refresh interval.
-//! Missing data is reported as `None` rather than invented.
-
 use anyhow::Result;
 
 use super::cim::run_powershell;
@@ -17,7 +12,6 @@ pub struct BatteryInfo {
     // Health (only when both capacities are available)
     pub design_capacity: Option<u64>,
     pub full_charge_capacity: Option<u64>,
-    /// 0-100 health estimate, `None` when it cannot be calculated.
     pub health_percent: Option<u8>,
 }
 

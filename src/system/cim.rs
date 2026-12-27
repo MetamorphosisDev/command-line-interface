@@ -1,15 +1,7 @@
-//! Centralized Windows CIM/WMI collection.
-//!
-//! All queries are issued from here so PowerShell is launched in a single
-//! batched call instead of one process per data source. Results are cached
-//! and only re-collected on a slow interval, never on every UI frame.
-
 use std::process::Command;
 
 use anyhow::{Context, Result};
 
-/// Immutable hardware and firmware information that does not change at
-/// runtime. Collected once at startup.
 #[derive(Debug, Clone, Default)]
 pub struct StaticHardware {
     pub motherboard: MotherboardInfo,
@@ -62,10 +54,6 @@ pub struct AdapterInfo {
     pub is_connected: bool,
 }
 
-/// Collects all static hardware information with one batched CIM query.
-///
-/// Returns an empty `StaticHardware` on failure; callers keep running with
-/// whatever data was available instead of aborting the whole application.
 pub fn collect_static() -> Result<StaticHardware> {
     let script = r#"
 $ErrorActionPreference = "SilentlyContinue"
@@ -223,7 +211,6 @@ fn parse_adapter_array(value: Option<&str>) -> Result<Vec<AdapterInfo>> {
         .collect())
 }
 
-/// Runs a PowerShell script and returns trimmed stdout.
 pub fn run_powershell(script: &str) -> Result<String> {
     let output = Command::new("powershell.exe")
         .args([
