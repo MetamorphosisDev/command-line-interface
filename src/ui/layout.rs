@@ -48,7 +48,6 @@ pub fn render_header(frame: &mut Frame, area: Rect, page: super::navigation::Pag
     );
 
     let status = Paragraph::new(Line::from(vec![
-        Span::styled("● ", theme::success()),
         Span::styled("LIVE", theme::success()),
         Span::styled(format!("  v{APP_VERSION}"), theme::subtitle()),
     ]))
