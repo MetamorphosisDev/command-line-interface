@@ -9,7 +9,6 @@ use sysinfo::Networks;
 
 use crate::{ui::theme, utils::format::format_bytes};
 
-/// Renders network adapters and their transfer statistics.
 pub fn render_network_panel(frame: &mut Frame, area: Rect, networks: &Networks) {
     let block = Block::default()
         .title(" NETWORK ")

@@ -9,7 +9,6 @@ use sysinfo::System;
 
 use crate::ui::theme;
 
-/// Renders CPU information, global usage and per-core utilization.
 pub fn render_cpu_panel(frame: &mut Frame, area: Rect, system: &System) {
     let cpus = system.cpus();
 
@@ -56,13 +55,11 @@ pub fn render_cpu_panel(frame: &mut Frame, area: Rect, system: &System) {
         return;
     };
 
-    // Processor name
     frame.render_widget(
         Paragraph::new(Line::from(Span::styled(cpu_name, theme::title()))),
         name_area,
     );
 
-    // Global CPU utilization
     frame.render_widget(
         Gauge::default()
             .gauge_style(theme::accent())
@@ -71,7 +68,6 @@ pub fn render_cpu_panel(frame: &mut Frame, area: Rect, system: &System) {
         gauge_area,
     );
 
-    // Processor information
     frame.render_widget(
         Paragraph::new(Line::from(vec![
             Span::styled("VENDOR  ", theme::subtitle()),
@@ -86,7 +82,6 @@ pub fn render_cpu_panel(frame: &mut Frame, area: Rect, system: &System) {
         info_area,
     );
 
-    // Per-core utilization
     let core_lines: Vec<Line> = cpus
         .chunks(4)
         .enumerate()

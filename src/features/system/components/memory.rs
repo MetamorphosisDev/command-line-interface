@@ -9,7 +9,6 @@ use sysinfo::System;
 
 use crate::{ui::theme, utils::format::format_bytes};
 
-/// Renders the memory panel: usage gauge, used/total and available.
 pub fn render_memory_panel(frame: &mut Frame, area: Rect, system: &System) {
     let total_memory = system.total_memory();
     let used_memory = system.used_memory();
