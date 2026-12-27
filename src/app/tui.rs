@@ -63,7 +63,9 @@ fn run_app(
     terminal: &mut Terminal<CrosstermBackend<io::Stdout>>,
     initial_page: Page,
 ) -> Result<()> {
-    let mut selected = if initial_page == Page::System { 1 } else { 0 };
+    const WELCOME_MENU_LEN: usize = 3;
+
+    let mut selected = if initial_page == Page::System { 8 } else { 0 };
     let mut page = initial_page;
 
     let mut data = system::collect_system_data()?;
@@ -80,40 +82,48 @@ fn run_app(
                 continue;
             }
 
+            let menu_len = if page == Page::Welcome {
+                WELCOME_MENU_LEN
+            } else {
+                ui::MENU_ITEMS.len()
+            };
+
             match key.code {
                 KeyCode::Up | KeyCode::Char('k') => {
-                    selected = if selected == 0 {
-                        ui::MENU_ITEMS.len() - 1
-                    } else {
-                        selected - 1
-                    };
+                    selected = selected.saturating_sub(1);
                 }
 
                 KeyCode::Down | KeyCode::Char('j') => {
-                    selected = (selected + 1) % ui::MENU_ITEMS.len();
+                    selected = (selected + 1).min(menu_len - 1);
                 }
 
                 KeyCode::Home => selected = 0,
-                KeyCode::End => selected = ui::MENU_ITEMS.len() - 1,
+                KeyCode::End => selected = menu_len - 1,
 
                 KeyCode::Enter => {
-                    page = match selected {
-                        0 => Page::Dashboard,
-                        1 => Page::System,
-                        2 => Page::Cpu,
-                        3 => Page::Memory,
-                        4 => Page::Storage,
-                        5 => Page::Gpu,
-                        6 => Page::Battery,
-                        7 => Page::Network,
-                        8 => Page::Process,
-                        9 => Page::OsFirmware,
-                        10 => Page::Diagnostics,
-                        11 => Page::Commands,
-                        12 => Page::About,
-                        13 => break,
-                        _ => page,
-                    };
+                    if page == Page::Welcome {
+                        match selected {
+                            0 => {
+                                page = Page::Dashboard;
+                                selected = 0;
+                            }
+                            1 => {
+                                page = Page::About;
+                                selected = ui::MENU_ITEMS
+                                    .iter()
+                                    .position(|item| item.page == Some(Page::About))
+                                    .unwrap_or(0);
+                            }
+                            2 => break,
+                            _ => {}
+                        }
+                    } else if let Some(next_page) =
+                        ui::MENU_ITEMS.get(selected).and_then(|item| item.page)
+                    {
+                        page = next_page;
+                    } else {
+                        break;
+                    }
                 }
 
                 KeyCode::Esc => {
@@ -166,7 +176,7 @@ fn render(frame: &mut Frame, selected: usize, page: Page, data: &system::SystemD
     ui::render_header(frame, header, page);
 
     if page == Page::Welcome {
-        features::render_welcome(frame, body, selected);
+        features::dashboard::render_welcome(frame, body, selected);
     } else if area.width < ui::MIN_TERMINAL_WIDTH || area.height < ui::MIN_TERMINAL_HEIGHT {
         render_compact(frame, body, selected, page, data);
     } else {
@@ -211,20 +221,20 @@ fn render_body(
 
 fn render_page(frame: &mut Frame, area: Rect, page: Page, data: &system::SystemData) {
     match page {
-        Page::Welcome => features::render_welcome(frame, area, 0),
-        Page::Dashboard => features::render_dashboard(frame, area, data),
-        Page::System => features::render_system(frame, area, data),
-        Page::Cpu => features::render_cpu_page(frame, area, data),
-        Page::Memory => features::render_memory_page(frame, area, data),
-        Page::Storage => features::render_storage_page(frame, area, data),
-        Page::Gpu => features::render_gpu_page(frame, area, data),
-        Page::Battery => features::render_battery_page(frame, area, data),
-        Page::Network => features::render_network_page(frame, area, data),
-        Page::Process => features::render_process_page(frame, area, data),
-        Page::OsFirmware => features::render_os_firmware_page(frame, area, data),
-        Page::Diagnostics => features::render_diagnostics_page(frame, area, data),
-        Page::Commands => features::render_commands_page(frame, area),
-        Page::About => features::render_about_page(frame, area),
+        Page::Welcome => features::dashboard::render_welcome(frame, area, 0),
+        Page::Dashboard => features::dashboard::render_dashboard(frame, area, data),
+        Page::System => features::system::render_system(frame, area, data),
+        Page::Cpu => features::monitoring::render_cpu_page(frame, area, data),
+        Page::Memory => features::monitoring::render_memory_page(frame, area, data),
+        Page::Storage => features::monitoring::render_storage_page(frame, area, data),
+        Page::Gpu => features::monitoring::render_gpu_page(frame, area, data),
+        Page::Battery => features::monitoring::render_battery_page(frame, area, data),
+        Page::Network => features::monitoring::render_network_page(frame, area, data),
+        Page::Process => features::monitoring::render_process_page(frame, area, data),
+        Page::OsFirmware => features::system::render_os_firmware_page(frame, area, data),
+        Page::Diagnostics => features::system::render_diagnostics_page(frame, area, data),
+        Page::Commands => features::tools::render_commands_page(frame, area),
+        Page::About => features::about::render_about_page(frame, area),
     }
 }
 

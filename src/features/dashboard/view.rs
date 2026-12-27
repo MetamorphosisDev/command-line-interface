@@ -12,6 +12,8 @@ use crate::{
     ui::{self, theme, widgets},
 };
 
+const MENU_ITEMS: [&str; 3] = ["Dashboard", "About", "Exit"];
+
 pub fn render_welcome(frame: &mut Frame, area: Rect, selected: usize) {
     if area.width == 0 || area.height == 0 {
         return;
@@ -19,7 +21,7 @@ pub fn render_welcome(frame: &mut Frame, area: Rect, selected: usize) {
 
     let banner_lines = ui::banner_lines();
     let banner_height = banner_lines.len() as u16;
-    let content_height = banner_height + 15;
+    let content_height = banner_height + 14;
     let content_width = area.width.min(100);
 
     let vertical = Layout::default()
@@ -55,7 +57,7 @@ pub fn render_welcome(frame: &mut Frame, area: Rect, selected: usize) {
             Constraint::Length(1),
             Constraint::Length(4),
             Constraint::Length(1),
-            Constraint::Length(9),
+            Constraint::Length(8),
         ])
         .split(content_area);
 
@@ -97,28 +99,29 @@ fn render_welcome_intro(frame: &mut Frame, area: Rect) {
 }
 
 fn render_welcome_menu(frame: &mut Frame, area: Rect, selected: usize) {
-    let lines = ui::WELCOME_ITEMS
+    let lines = MENU_ITEMS
         .iter()
         .enumerate()
         .map(|(index, item)| {
-            if index == selected {
-                Line::from(vec![
-                    Span::styled(" › ", theme::accent()),
-                    Span::styled(*item, theme::selected()),
-                ])
-            } else {
-                Line::from(vec![
-                    Span::raw("   "),
-                    Span::styled(*item, theme::subtitle()),
-                ])
-            }
+            let is_selected = index == selected;
+
+            Line::from(vec![
+                Span::styled(if is_selected { " › " } else { "   " }, theme::accent()),
+                Span::styled(
+                    *item,
+                    if is_selected {
+                        theme::selected()
+                    } else {
+                        theme::subtitle()
+                    },
+                ),
+            ])
         })
         .collect::<Vec<_>>();
 
-    widgets::render_panel(frame, area, " GET STARTED ", lines);
+    widgets::render_panel(frame, area, " MENU ", lines);
 }
 
-/// Renders the main dashboard — a real-time overview of system health.
 pub fn render_dashboard(frame: &mut Frame, area: Rect, data: &SystemData) {
     if area.width == 0 || area.height == 0 {
         return;
@@ -149,11 +152,10 @@ pub fn render_dashboard(frame: &mut Frame, area: Rect, data: &SystemData) {
     render_details_panel(frame, details_area, data, &findings);
 }
 
-/// Overall status derived from the most severe active diagnostic.
 fn overall_status(findings: &[crate::system::diagnostics::Diagnostic]) -> Severity {
     findings
         .iter()
-        .map(|f| f.severity)
+        .map(|finding| finding.severity)
         .max()
         .unwrap_or(Severity::Info)
 }
@@ -175,7 +177,6 @@ fn render_status_bar(
         Span::styled(format!("  ({} active)", findings.len()), theme::subtitle()),
     ])];
 
-    // Show top finding as a ticker
     if let Some(top) = findings.first() {
         lines.push(Line::from(vec![
             Span::styled("TOP ISSUE  ", theme::subtitle()),
@@ -211,6 +212,7 @@ fn render_summary_grid(frame: &mut Frame, area: Rect, data: &SystemData) {
 
 fn render_cpu_summary(frame: &mut Frame, area: Rect, data: &SystemData) {
     let usage = data.system.global_cpu_usage().clamp(0.0, 100.0);
+
     let style = if usage >= 90.0 {
         theme::accent()
     } else if usage >= 75.0 {
@@ -227,15 +229,18 @@ fn render_cpu_summary(frame: &mut Frame, area: Rect, data: &SystemData) {
         Line::from(""),
     ];
 
-    // Mini history sparkline
     let samples: Vec<f32> = data.cpu_history.iter().copied().collect();
+
     if !samples.is_empty() {
         let max = samples.iter().copied().fold(0.0f32, f32::max).max(1.0);
         let width = area.width as usize;
         let step = samples.len().max(1) / width.max(1);
+
         let mut bar = String::new();
+
         for i in (0..samples.len()).step_by(step.max(1)).take(width) {
             let ratio = samples[i] / max;
+
             bar.push(if ratio > 0.75 {
                 '█'
             } else if ratio > 0.5 {
@@ -248,6 +253,7 @@ fn render_cpu_summary(frame: &mut Frame, area: Rect, data: &SystemData) {
                 ' '
             });
         }
+
         lines.push(Line::from(Span::styled(bar, style)));
     }
 
@@ -258,11 +264,13 @@ fn render_memory_summary(frame: &mut Frame, area: Rect, data: &SystemData) {
     let system = &data.system;
     let total = system.total_memory();
     let used = system.used_memory();
+
     let usage = if total > 0 {
         used as f64 / total as f64 * 100.0
     } else {
         0.0
     };
+
     let style = if usage >= 90.0 {
         theme::accent()
     } else if usage >= 75.0 {
@@ -294,15 +302,17 @@ fn render_storage_summary(frame: &mut Frame, area: Rect, data: &SystemData) {
     let mut total_used = 0u64;
     let mut critical_mounts: Vec<String> = Vec::new();
 
-    for disk in data.disks.iter() {
+    for disk in &data.disks {
         let total = disk.total_space();
         let available = disk.available_space();
         let used = total.saturating_sub(available);
+
         total_capacity += total;
         total_used += used;
 
         if total > 0 {
             let usage = used as f64 / total as f64 * 100.0;
+
             if usage >= 90.0 {
                 critical_mounts.push(disk.mount_point().display().to_string());
             }
@@ -314,6 +324,7 @@ fn render_storage_summary(frame: &mut Frame, area: Rect, data: &SystemData) {
     } else {
         0.0
     };
+
     let style = if usage >= 90.0 {
         theme::accent()
     } else if usage >= 75.0 {
@@ -380,47 +391,48 @@ fn render_details_panel(
 fn render_hardware_summary(frame: &mut Frame, area: Rect, data: &SystemData) {
     let mut lines: Vec<Line> = Vec::new();
 
-    // GPU
     if let Some(gpu) = data.gpus.first() {
         lines.push(Line::from(vec![
             Span::styled("GPU  ", theme::subtitle()),
             Span::styled(gpu.name.as_str(), theme::title()),
         ]));
+
         if let Some(temp) = &gpu.temperature {
             lines.push(Line::from(vec![
                 Span::styled("TEMP  ", theme::subtitle()),
                 Span::styled(temp.as_str(), theme::title()),
             ]));
         }
+
         lines.push(Line::from(""));
     }
 
-    // Battery
     if let Some(battery) = &data.battery {
         let charge = battery
             .charge_percent
-            .map(|v| format!("{v}%"))
+            .map(|value| format!("{value}%"))
             .unwrap_or_else(|| "N/A".to_string());
+
         lines.push(Line::from(vec![
             Span::styled("BATTERY  ", theme::subtitle()),
             Span::styled(charge, theme::title()),
             Span::styled(format!(" [{}]", battery.status), theme::subtitle()),
         ]));
+
         lines.push(Line::from(""));
     }
 
-    // Network
     let active = data
         .networks
         .iter()
-        .filter(|(_, n)| n.received() > 0 || n.transmitted() > 0)
+        .filter(|(_, network)| network.received() > 0 || network.transmitted() > 0)
         .count();
+
     lines.push(Line::from(vec![
         Span::styled("NETWORK  ", theme::subtitle()),
         Span::styled(format!("{active} active"), theme::title()),
     ]));
 
-    // Uptime
     lines.push(Line::from(vec![
         Span::styled("UPTIME  ", theme::subtitle()),
         Span::styled(data.metrics.uptime.clone(), theme::title()),
@@ -444,25 +456,21 @@ fn render_active_findings(
                 theme::success(),
             ))],
         );
+
         return;
     }
 
     let mut lines: Vec<Line> = Vec::new();
+
     for finding in findings.iter().take(5) {
-        let icon = match finding.severity {
-            Severity::Critical => "!!",
-            Severity::Warning => "! ",
-            Severity::Info => "i ",
+        let (icon, style) = match finding.severity {
+            Severity::Critical => ("!!", theme::accent()),
+            Severity::Warning => ("! ", theme::subtitle()),
+            Severity::Info => ("i ", theme::title()),
         };
+
         lines.push(Line::from(vec![
-            Span::styled(
-                icon,
-                match finding.severity {
-                    Severity::Critical => theme::accent(),
-                    Severity::Warning => theme::subtitle(),
-                    Severity::Info => theme::title(),
-                },
-            ),
+            Span::styled(icon, style),
             Span::styled(format!(" {}", finding.title), theme::title()),
         ]));
     }
